@@ -1,0 +1,8 @@
+# Block direct access to sensitive files if this is deployed on Apache.
+<FilesMatch "^(\.env|\.env\.example|schema\.sql)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_php.c>
+    php_flag display_errors Off
+</IfModule>

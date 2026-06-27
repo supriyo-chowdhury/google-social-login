@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563EB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>KHOJO - Everything Near You</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash" class="splash-screen">
+  <div class="splash-content">
+    <div class="splash-logo-wrap">
+      <img src="assets/images/khojo-logo.png" alt="KHOJO" class="splash-logo">
+      <div class="splash-pulse"></div>
+    </div>
+    <p class="splash-tagline">Everything Near You</p>
+    <div class="splash-loader">
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page" style="display:none">
+  <div class="login-bg">
+    <div class="login-blob blob1"></div>
+    <div class="login-blob blob2"></div>
+  </div>
+  <div class="login-container">
+    <div class="theme-toggle-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill"></i></div>
+    <div class="login-logo-wrap">
+      <img src="assets/images/khojo-logo.png" alt="KHOJO" class="login-logo">
+    </div>
+    <h2 class="login-title">Welcome Back!</h2>
+    <p class="login-subtitle">Login to access everything near you</p>
+
+    <div id="loginForm">
+      <div class="input-group-modern">
+        <span class="input-prefix">🇮🇳 +91</span>
+        <input type="tel" id="mobileInput" placeholder="Enter mobile number" maxlength="10" class="modern-input">
+      </div>
+      <button class="btn-primary-modern w-100 mt-3" onclick="sendOTP()">
+        <i class="bi bi-arrow-right-circle-fill me-2"></i>Get OTP
+      </button>
+      <div class="divider-text"><span>or continue with</span></div>
+      <button class="btn-google w-100" onclick="googleLogin()">
+        <svg width="20" height="20" viewBox="0 0 48 48" style="margin-right:8px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+
+    <div id="otpForm" style="display:none">
+      <p class="otp-info">OTP sent to <strong id="otpMobile"></strong></p>
+      <div class="otp-boxes">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,1)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,2)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,3)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,4)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,5)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,6)">
+      </div>
+      <button class="btn-primary-modern w-100 mt-3" onclick="verifyOTP()">
+        <i class="bi bi-shield-check-fill me-2"></i>Verify OTP
+      </button>
+      <p class="resend-text">Resend OTP in <span id="timer">30</span>s</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+
+  <!-- TOP HEADER -->
+  <header class="app-header" id="appHeader">
+    <div class="header-top">
+      <div class="header-location" onclick="showToast('Location picker coming soon!','info')">
+        <i class="bi bi-geo-alt-fill location-icon"></i>
+        <div>
+          <span class="loc-label">Deliver to</span>
+          <span class="loc-name">Kolkata, WB <i class="bi bi-chevron-down"></i></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="showPage('notifications')"><i class="bi bi-bell-fill"></i><span class="badge-dot"></span></button>
+        <button class="icon-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill" id="themeIcon"></i></button>
+        <div class="avatar-btn" onclick="showPage('profile')">
+          <img src="https://ui-avatars.com/api/?name=Rahul+Das&background=2563EB&color=fff&size=80" alt="User">
+        </div>
+      </div>
+    </div>
+    <div class="search-bar-wrap" onclick="showPage('search')">
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <span class="search-placeholder">Search for products, stores...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE CONTAINER -->
+  <div class="page-container" id="pageContainer">
+
+    <!-- HOME PAGE -->
+    <div class="app-page active" id="homePage">
+      <!-- Banner Slider -->
+      <div class="banner-slider">
+        <div class="banner-track" id="bannerTrack">
+          <div class="banner-slide" style="background:linear-gradient(135deg,#1e3a8a,#2563EB)">
+            <div class="banner-content">
+              <span class="banner-badge">🔥 Hot Deal</span>
+              <h3>Mobile Recharge</h3>
+              <p>Get 5% cashback on every recharge!</p>
+              <button class="banner-btn" onclick="showPage('recharge')">Recharge Now</button>
+            </div>
+            <div class="banner-icon">📱</div>
+          </div>
+          <div class="banner-slide" style="background:linear-gradient(135deg,#065f46,#10B981)">
+            <div class="banner-content">
+              <span class="banner-badge">🛒 Sale</span>
+              <h3>Fresh Grocery</h3>
+              <p>Up to 30% off on vegetables &amp; fruits!</p>
+              <button class="banner-btn" onclick="showPage('category','grocery')">Shop Now</button>
+            </div>
+            <div class="banner-icon">🥦</div>
+          </div>
+          <div class="banner-slide" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">
+            <div class="banner-content">
+              <span class="banner-badge">💊 Health</span>
+              <h3>Medicine Delivery</h3>
+              <p>Order medicines in 30 minutes!</p>
+              <button class="banner-btn" onclick="showPage('category','medicine')">Order Now</button>
+            </div>
+            <div class="banner-icon">💊</div>
+          </div>
+          <div class="banner-slide" style="background:linear-gradient(135deg,#b45309,#f59e0b)">
+            <div class="banner-content">
+              <span class="banner-badge">🍗 Fresh</span>
+              <h3>Chicken &amp; Fish</h3>
+              <p>Farm fresh delivery at your door!</p>
+              <button class="banner-btn" onclick="showPage('category','chicken')">Order Fresh</button>
+            </div>
+            <div class="banner-icon">🍗</div>
+          </div>
+        </div>
+        <div class="banner-dots" id="bannerDots">
+          <span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+
+      <!-- Quick Services -->
+      <section class="section-wrap">
+        <div class="section-header"><h6>Quick Services</h6></div>
+        <div class="quick-services">
+          <div class="qs-item" onclick="showPage('recharge')">
+            <div class="qs-icon" style="background:linear-gradient(135deg,#2563EB,#60a5fa)">📱</div>
+            <span>Recharge</span>
+          </div>
+          <div class="qs-item" onclick="showPage('wallet')">
+            <div class="qs-icon" style="background:linear-gradient(135deg,#10B981,#6ee7b7)">💰</div>
+            <span>Wallet</span>
+          </div>
+          <div class="qs-item" onclick="showPage('coupons')">
+            <div class="qs-icon" style="background:linear-gradient(135deg,#f59e0b,#fcd34d)">🎟️</div>
+            <span>Coupons</span>
+          </div>
+          <div class="qs-item" onclick="showPage('orders')">
+            <div class="qs-icon" style="background:linear-gradient(135deg,#8b5cf6,#c4b5fd)">📦</div>
+            <span>My Orders</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="section-wrap">
+        <div class="section-header"><h6>Shop by Category</h6><a href="#" onclick="showToast('All categories','info');return false;">See All</a></div>
+        <div class="categories-grid">
+          <div class="cat-card" onclick="showPage('category','chicken')"><div class="cat-emoji">🍗</div><span>Chicken</span></div>
+          <div class="cat-card" onclick="showPage('category','fish')"><div class="cat-emoji">🐟</div><span>Fish</span></div>
+          <div class="cat-card" onclick="showPage('category','grocery')"><div class="cat-emoji">🛒</div><span>Grocery</span></div>
+          <div class="cat-card" onclick="showPage('category','medicine')"><div class="cat-emoji">💊</div><span>Medicine</span></div>
+          <div class="cat-card" onclick="showPage('category','vegetables')"><div class="cat-emoji">🥦</div><span>Vegetables</span></div>
+          <div class="cat-card" onclick="showPage('category','fruits')"><div class="cat-emoji">🍎</div><span>Fruits</span></div>
+          <div class="cat-card" onclick="showPage('category','dairy')"><div class="cat-emoji">🥛</div><span>Dairy</span></div>
+          <div class="cat-card" onclick="showPage('category','bakery')"><div class="cat-emoji">🥐</div><span>Bakery</span></div>
+        </div>
+      </section>
+
+      <!-- Featured Stores -->
+      <section class="section-wrap">
+        <div class="section-header"><h6>Nearby Stores</h6><a href="#" onclick="showToast('All stores','info');return false;">See All</a></div>
+        <div class="stores-list">
+          <div class="store-card" onclick="showPage('category','chicken')">
+            <div class="store-img-wrap">
+              <div class="store-img" style="background:linear-gradient(135deg,#fef3c7,#fbbf24)"><span style="font-size:2.5rem">🍗</span></div>
+              <span class="store-badge open">Open</span>
+            </div>
+            <div class="store-info">
+              <h6>Fresh Chicken Hub</h6>
+              <div class="store-meta"><span class="rating">⭐ 4.5</span><span>•</span><span>25-35 min</span><span>•</span><span>1.2 km</span></div>
+              <span class="store-tag">Chicken · Fish · Meat</span>
+            </div>
+          </div>
+          <div class="store-card" onclick="showPage('category','grocery')">
+            <div class="store-img-wrap">
+              <div class="store-img" style="background:linear-gradient(135deg,#dcfce7,#4ade80)"><span style="font-size:2.5rem">🥦</span></div>
+              <span class="store-badge open">Open</span>
+            </div>
+            <div class="store-info">
+              <h6>Green Basket Grocery</h6>
+              <div class="store-meta"><span class="rating">⭐ 4.8</span><span>•</span><span>20-30 min</span><span>•</span><span>0.8 km</span></div>
+              <span class="store-tag">Grocery · Vegetables · Fruits</span>
+            </div>
+          </div>
+          <div class="store-card" onclick="showPage('category','medicine')">
+            <div class="store-img-wrap">
+              <div class="store-img" style="background:linear-gradient(135deg,#ede9fe,#8b5cf6)"><span style="font-size:2.5rem">💊</span></div>
+              <span class="store-badge closed">Closed</span>
+            </div>
+            <div class="store-info">
+              <h6>MediCare Pharmacy</h6>
+              <div class="store-meta"><span class="rating">⭐ 4.6</span><span>•</span><span>15-20 min</span><span>•</span><span>2.1 km</span></div>
+              <span class="store-tag">Medicine · Health</span>
+            </div>
+          </div>
+          <div class="store-card" onclick="showPage('category','bakery')">
+            <div class="store-img-wrap">
+              <div class="store-img" style="background:linear-gradient(135deg,#fef9c3,#fbbf24)"><span style="font-size:2.5rem">🥐</span></div>
+              <span class="store-badge open">Open</span>
+            </div>
+            <div class="store-info">
+              <h6>Golden Bakery</h6>
+              <div class="store-meta"><span class="rating">⭐ 4.3</span><span>•</span><span>30-45 min</span><span>•</span><span>1.8 km</span></div>
+              <span class="store-tag">Bakery · Dairy · Sweets</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Offers -->
+      <section class="section-wrap">
+        <div class="section-header"><h6>🔥 Trending Offers</h6></div>
+        <div class="offers-scroll">
+          <div class="offer-chip" onclick="showPage('coupons')">🎉 KHOJO50 - 50% off</div>
+          <div class="offer-chip" onclick="showPage('coupons')">🛒 FIRST100 - ₹100 off</div>
+          <div class="offer-chip" onclick="showPage('coupons')">📱 RECHARGE5 - 5% CB</div>
+          <div class="offer-chip" onclick="showPage('coupons')">💊 MEDS20 - 20% off</div>
+        </div>
+      </section>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- SEARCH PAGE -->
+    <div class="app-page" id="searchPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchInput" placeholder="Search products, stores..." oninput="searchProducts(this.value)">
+        </div>
+      </div>
+      <div class="search-content">
+        <div id="searchSuggestions">
+          <p class="suggestions-title">Popular Searches</p>
+          <div class="suggestion-tags">
+            <span class="stag" onclick="doSearch('Chicken')">🍗 Chicken</span>
+            <span class="stag" onclick="doSearch('Fish')">🐟 Fish</span>
+            <span class="stag" onclick="doSearch('Vegetables')">🥦 Vegetables</span>
+            <span class="stag" onclick="doSearch('Medicine')">💊 Medicine</span>
+            <span class="stag" onclick="doSearch('Milk')">🥛 Milk</span>
+            <span class="stag" onclick="doSearch('Bread')">🍞 Bread</span>
+            <span class="stag" onclick="doSearch('Fruits')">🍎 Fruits</span>
+            <span class="stag" onclick="doSearch('Eggs')">🥚 Eggs</span>
+          </div>
+        </div>
+        <div id="searchResults" style="display:none"></div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- CATEGORY PAGE -->
+    <div class="app-page" id="categoryPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title" id="categoryTitle">Category</h6>
+        <button class="icon-btn" onclick="showToast('Filters applied!','success')"><i class="bi bi-funnel-fill"></i></button>
+      </div>
+      <div id="categoryProducts" class="products-grid-wrap"></div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- PRODUCT DETAIL PAGE -->
+    <div class="app-page" id="productPage">
+      <div class="sub-header transparent">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <button class="icon-btn" onclick="toggleWishlist()"><i class="bi bi-heart" id="wishlistIcon"></i></button>
+      </div>
+      <div id="productDetail"></div>
+      <div style="height:100px"></div>
+    </div>
+
+    <!-- RECHARGE PAGE -->
+    <div class="app-page" id="rechargePage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">Mobile Recharge</h6>
+      </div>
+      <div class="recharge-wrap">
+        <div class="recharge-card glass-card">
+          <h6 class="rc-title">Enter Mobile Number</h6>
+          <div class="input-group-modern">
+            <span class="input-prefix">🇮🇳 +91</span>
+            <input type="tel" id="rechargeNum" placeholder="10-digit mobile number" maxlength="10" class="modern-input" oninput="detectOperator(this.value)">
+          </div>
+          <div class="operator-detect" id="operatorDetect" style="display:none">
+            <span class="op-badge" id="opBadge"></span>
+            <span class="op-circle" id="opCircle"></span>
+          </div>
+          <div class="operator-grid" id="operatorGrid">
+            <div class="op-item active" onclick="selectOp(this,'Jio')"><span style="font-size:1.8rem">📶</span><span>Jio</span></div>
+            <div class="op-item" onclick="selectOp(this,'Airtel')"><span style="font-size:1.8rem">📡</span><span>Airtel</span></div>
+            <div class="op-item" onclick="selectOp(this,'Vi')"><span style="font-size:1.8rem">📻</span><span>Vi</span></div>
+            <div class="op-item" onclick="selectOp(this,'BSNL')"><span style="font-size:1.8rem">🗼</span><span>BSNL</span></div>
+          </div>
+        </div>
+
+        <div class="plans-section glass-card">
+          <h6>Popular Plans</h6>
+          <div class="plans-list" id="plansList">
+            <div class="plan-item" onclick="selectPlan(this,'239')">
+              <div class="plan-price">₹239</div>
+              <div class="plan-info"><strong>28 Days</strong><span>2GB/day · Unlimited Calls · 100 SMS</span></div>
+              <div class="plan-tag">Best Value</div>
+            </div>
+            <div class="plan-item" onclick="selectPlan(this,'479')">
+              <div class="plan-price">₹479</div>
+              <div class="plan-info"><strong>56 Days</strong><span>2GB/day · Unlimited Calls · 100 SMS</span></div>
+              <div class="plan-tag">Popular</div>
+            </div>
+            <div class="plan-item" onclick="selectPlan(this,'719')">
+              <div class="plan-price">₹719</div>
+              <div class="plan-info"><strong>84 Days</strong><span>2GB/day · Unlimited Calls · 100 SMS</span></div>
+              <div class="plan-tag">Saver</div>
+            </div>
+            <div class="plan-item" onclick="selectPlan(this,'1559')">
+              <div class="plan-price">₹1559</div>
+              <div class="plan-info"><strong>365 Days</strong><span>2GB/day · Unlimited Calls · 100 SMS</span></div>
+              <div class="plan-tag">Annual</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-amount glass-card">
+          <h6>Or Enter Custom Amount</h6>
+          <input type="number" id="customAmount" placeholder="₹ Enter amount" class="modern-input" style="width:100%;padding:12px">
+        </div>
+
+        <button class="btn-primary-modern w-100" onclick="proceedRecharge()">
+          <i class="bi bi-lightning-fill me-2"></i>Proceed to Recharge
+        </button>
+
+        <div class="recharge-history glass-card mt-3">
+          <h6>Recent Recharges</h6>
+          <div class="rh-item"><div class="rh-op">📱 Jio</div><div class="rh-mid">9876543210</div><div class="rh-amt">₹239<span class="badge-status success">Success</span></div></div>
+          <div class="rh-item"><div class="rh-op">📡 Airtel</div><div class="rh-mid">8765432109</div><div class="rh-amt">₹479<span class="badge-status success">Success</span></div></div>
+          <div class="rh-item"><div class="rh-op">🗼 BSNL</div><div class="rh-mid">7654321098</div><div class="rh-amt">₹99<span class="badge-status failed">Failed</span></div></div>
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div class="app-page" id="cartPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">My Cart</h6>
+        <span id="cartCount2" class="cart-count-label">0 items</span>
+      </div>
+      <div id="cartContent"></div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- ORDER TRACKING PAGE -->
+    <div class="app-page" id="orderTrackPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">Track Order</h6>
+      </div>
+      <div class="tracking-wrap">
+        <div class="order-info-card glass-card">
+          <div class="order-id">Order #KHJ20241205001</div>
+          <div class="order-eta">🕐 Estimated: 25-30 minutes</div>
+          <div class="order-addr">📍 Park Street, Kolkata - 700016</div>
+        </div>
+        <div class="tracking-map glass-card">
+          <div class="map-placeholder">
+            <div class="map-animation">
+              <div class="map-dot pulse-map"></div>
+            </div>
+            <p>🗺️ Live Tracking Active</p>
+          </div>
+        </div>
+        <div class="timeline-card glass-card">
+          <div class="timeline-item completed">
+            <div class="tl-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="tl-content"><strong>Order Placed</strong><span>Today, 2:30 PM</span></div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="tl-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="tl-content"><strong>Order Confirmed</strong><span>Today, 2:32 PM</span></div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="tl-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="tl-content"><strong>Packed &amp; Ready</strong><span>Today, 2:45 PM</span></div>
+          </div>
+          <div class="timeline-item active">
+            <div class="tl-icon pulse-icon"><i class="bi bi-bicycle"></i></div>
+            <div class="tl-content"><strong>Out for Delivery</strong><span>On the way · ~20 min</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-icon"><i class="bi bi-house-check"></i></div>
+            <div class="tl-content"><strong>Delivered</strong><span>Expected by 3:15 PM</span></div>
+          </div>
+        </div>
+        <div class="driver-card glass-card">
+          <img src="https://ui-avatars.com/api/?name=Raju+Kumar&background=10B981&color=fff&size=80" alt="Driver" class="driver-avatar">
+          <div class="driver-info"><strong>Raju Kumar</strong><span>⭐ 4.8 · Delivery Partner</span></div>
+          <div class="driver-actions">
+            <button class="icon-btn call-btn" onclick="showToast('Calling driver...','info')"><i class="bi bi-telephone-fill"></i></button>
+            <button class="icon-btn msg-btn" onclick="showToast('Opening chat...','info')"><i class="bi bi-chat-fill"></i></button>
+          </div>
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- WALLET PAGE -->
+    <div class="app-page" id="walletPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">My Wallet</h6>
+      </div>
+      <div class="wallet-wrap">
+        <div class="wallet-card">
+          <div class="wallet-card-inner">
+            <div class="wallet-label">KHOJO Wallet</div>
+            <div class="wallet-balance">₹<span id="walletBalance">1,250</span></div>
+            <div class="wallet-sub">+ ₹<span id="cashbackBalance">180</span> Cashback Balance</div>
+            <div class="wallet-btns">
+              <button class="wallet-action-btn" onclick="addMoney()"><i class="bi bi-plus-circle"></i> Add Money</button>
+              <button class="wallet-action-btn" onclick="showToast('Transfer to bank','info')"><i class="bi bi-bank"></i> Withdraw</button>
+            </div>
+          </div>
+          <div class="wallet-pattern"></div>
+        </div>
+        <div class="wallet-stats glass-card">
+          <div class="wstat"><div class="wstat-icon">💰</div><div><strong>₹2,400</strong><span>Total Added</span></div></div>
+          <div class="wstat-div"></div>
+          <div class="wstat"><div class="wstat-icon">🛒</div><div><strong>₹1,150</strong><span>Total Spent</span></div></div>
+          <div class="wstat-div"></div>
+          <div class="wstat"><div class="wstat-icon">🎁</div><div><strong>₹180</strong><span>Cashback</span></div></div>
+        </div>
+        <div class="glass-card">
+          <h6 class="mb-3">Transaction History</h6>
+          <div class="txn-item"><div class="txn-icon credit">+</div><div class="txn-info"><strong>Wallet Topup</strong><span>Dec 4, 2024</span></div><div class="txn-amt credit">+₹500</div></div>
+          <div class="txn-item"><div class="txn-icon debit">-</div><div class="txn-info"><strong>Grocery Order</strong><span>Dec 3, 2024</span></div><div class="txn-amt debit">-₹340</div></div>
+          <div class="txn-item"><div class="txn-icon credit">+</div><div class="txn-info"><strong>Recharge Cashback</strong><span>Dec 3, 2024</span></div><div class="txn-amt credit">+₹12</div></div>
+          <div class="txn-item"><div class="txn-icon debit">-</div><div class="txn-info"><strong>Chicken Order</strong><span>Dec 2, 2024</span></div><div class="txn-amt debit">-₹285</div></div>
+          <div class="txn-item"><div class="txn-icon credit">+</div><div class="txn-info"><strong>Wallet Topup</strong><span>Dec 1, 2024</span></div><div class="txn-amt credit">+₹1000</div></div>
+          <div class="txn-item"><div class="txn-icon credit">+</div><div class="txn-info"><strong>Shopping Cashback</strong><span>Nov 30, 2024</span></div><div class="txn-amt credit">+₹168</div></div>
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- ORDERS PAGE -->
+    <div class="app-page" id="ordersPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">My Orders</h6>
+      </div>
+      <div class="orders-wrap">
+        <div class="order-card glass-card" onclick="showPage('orderTrack')">
+          <div class="order-card-top"><span class="order-num">#KHJ20241205001</span><span class="order-status active">Out for Delivery</span></div>
+          <div class="order-items-preview">🍗 Chicken Breast × 1 kg · 🥦 Broccoli × 500g</div>
+          <div class="order-card-bot"><span>Green Basket Grocery</span><span>₹485 · Dec 5, 2024</span></div>
+          <button class="track-btn">Track Order <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div class="order-card glass-card">
+          <div class="order-card-top"><span class="order-num">#KHJ20241203002</span><span class="order-status delivered">Delivered</span></div>
+          <div class="order-items-preview">💊 Paracetamol × 2 · 🧴 Hand Sanitizer × 1</div>
+          <div class="order-card-bot"><span>MediCare Pharmacy</span><span>₹165 · Dec 3, 2024</span></div>
+          <button class="reorder-btn" onclick="showToast('Items added to cart!','success');event.stopPropagation()">Reorder <i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+        <div class="order-card glass-card">
+          <div class="order-card-top"><span class="order-num">#KHJ20241201003</span><span class="order-status delivered">Delivered</span></div>
+          <div class="order-items-preview">🐟 Rohu Fish × 1 kg · 🥛 Milk × 2L</div>
+          <div class="order-card-bot"><span>Fresh Chicken Hub</span><span>₹620 · Dec 1, 2024</span></div>
+          <button class="reorder-btn" onclick="showToast('Items added to cart!','success');event.stopPropagation()">Reorder <i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- COUPONS PAGE -->
+    <div class="app-page" id="couponsPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">Offers &amp; Coupons</h6>
+      </div>
+      <div class="coupons-wrap">
+        <div class="coupon-card">
+          <div class="coupon-left" style="background:linear-gradient(135deg,#2563EB,#60a5fa)"><span class="coupon-value">50%</span><span class="coupon-off">OFF</span></div>
+          <div class="coupon-right"><strong>KHOJO50</strong><p>50% off on first order above ₹200</p><div class="coupon-expiry">Valid till Dec 31, 2024</div></div>
+          <button class="copy-coupon" onclick="copyCoupon('KHOJO50')">Copy</button>
+        </div>
+        <div class="coupon-card">
+          <div class="coupon-left" style="background:linear-gradient(135deg,#10B981,#6ee7b7)"><span class="coupon-value">₹100</span><span class="coupon-off">OFF</span></div>
+          <div class="coupon-right"><strong>FIRST100</strong><p>Flat ₹100 off on orders above ₹500</p><div class="coupon-expiry">Valid till Jan 15, 2025</div></div>
+          <button class="copy-coupon" onclick="copyCoupon('FIRST100')">Copy</button>
+        </div>
+        <div class="coupon-card">
+          <div class="coupon-left" style="background:linear-gradient(135deg,#f59e0b,#fcd34d)"><span class="coupon-value">5%</span><span class="coupon-off">CB</span></div>
+          <div class="coupon-right"><strong>RECHARGE5</strong><p>5% cashback on every mobile recharge</p><div class="coupon-expiry">No expiry</div></div>
+          <button class="copy-coupon" onclick="copyCoupon('RECHARGE5')">Copy</button>
+        </div>
+        <div class="coupon-card">
+          <div class="coupon-left" style="background:linear-gradient(135deg,#8b5cf6,#c4b5fd)"><span class="coupon-value">20%</span><span class="coupon-off">OFF</span></div>
+          <div class="coupon-right"><strong>MEDS20</strong><p>20% off on medicine orders</p><div class="coupon-expiry">Valid till Dec 25, 2024</div></div>
+          <button class="copy-coupon" onclick="copyCoupon('MEDS20')">Copy</button>
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="app-page" id="notificationsPage">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goBack()"><i class="bi bi-arrow-left"></i></button>
+        <h6 class="sub-title">Notifications</h6>
+      </div>
+      <div class="notifs-wrap glass-card">
+        <div class="notif-item unread"><div class="notif-icon" style="background:#dbeafe">📱</div><div class="notif-content"><strong>Recharge Successful!</strong><p>Your Jio recharge of ₹239 was successful. Validity: 28 days.</p><span class="notif-time">2 min ago</span></div></div>
+        <div class="notif-item unread"><div class="notif-icon" style="background:#d1fae5">🛒</div><div class="notif-content"><strong>Order Out for Delivery</strong><p>Your order #KHJ20241205001 is on its way!</p><span class="notif-time">35 min ago</span></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#fef3c7">🎟️</div><div class="notif-content"><strong>New Coupon Available</strong><p>Use KHOJO50 to get 50% off on your next order!</p><span class="notif-time">2 hrs ago</span></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#ede9fe">💰</div><div class="notif-content"><strong>Cashback Credited</strong><p>₹12 cashback credited to your wallet.</p><span class="notif-time">Yesterday</span></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#fee2e2">🎉</div><div class="notif-content"><strong>Weekend Sale!</strong><p>Flat 30% off on all grocery items this weekend.</p><span class="notif-time">2 days ago</span></div></div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="app-page" id="profilePage">
+      <div class="profile-header">
+        <div class="profile-cover"></div>
+        <div class="profile-avatar-wrap">
+          <img src="https://ui-avatars.com/api/?name=Rahul+Das&background=2563EB&color=fff&size=160" alt="User" class="profile-avatar">
+          <button class="avatar-edit" onclick="showToast('Photo upload coming soon!','info')"><i class="bi bi-camera-fill"></i></button>
+        </div>
+        <h5 class="profile-name">Rahul Das</h5>
+        <p class="profile-phone">+91 98765 43210</p>
+      </div>
+      <div class="profile-menu glass-card">
+        <div class="pmenu-item" onclick="showToast('Edit profile','info')"><i class="bi bi-person-fill"></i><span>Edit Profile</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showPage('orders')"><i class="bi bi-bag-fill"></i><span>My Orders</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showPage('wallet')"><i class="bi bi-wallet2"></i><span>Wallet</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showPage('coupons')"><i class="bi bi-ticket-perforated-fill"></i><span>My Coupons</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showPage('recharge')"><i class="bi bi-phone-fill"></i><span>Recharge History</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showToast('Addresses','info')"><i class="bi bi-geo-alt-fill"></i><span>Saved Addresses</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="showToast('Settings','info')"><i class="bi bi-gear-fill"></i><span>Settings</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill"></i><span>Dark Mode</span><div class="toggle-switch" id="themeSwitch"><div class="toggle-thumb"></div></div></div>
+        <div class="pmenu-item" onclick="showToast('Help &amp; Support','info')"><i class="bi bi-headset"></i><span>Help &amp; Support</span><i class="bi bi-chevron-right"></i></div>
+        <div class="pmenu-item danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i><span>Logout</span><i class="bi bi-chevron-right"></i></div>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showPage('home')"><div class="nav-icon"><i class="bi bi-house-fill"></i></div><span>Home</span></div>
+    <div class="nav-item" id="nav-search" onclick="showPage('search')"><div class="nav-icon"><i class="bi bi-search"></i></div><span>Search</span></div>
+    <div class="nav-item" id="nav-cart" onclick="showPage('cart')"><div class="nav-icon cart-nav-icon"><i class="bi bi-bag-fill"></i><span class="cart-badge" id="cartBadge">0</span></div><span>Cart</span></div>
+    <div class="nav-item" id="nav-wallet" onclick="showPage('wallet')"><div class="nav-icon"><i class="bi bi-wallet2"></i></div><span>Wallet</span></div>
+    <div class="nav-item" id="nav-profile" onclick="showPage('profile')"><div class="nav-icon"><i class="bi bi-person-fill"></i></div><span>Profile</span></div>
+  </nav>
+
+  <!-- FLOATING CART -->
+  <div class="floating-cart" id="floatingCart" onclick="showPage('cart')" style="display:none">
+    <i class="bi bi-bag-fill"></i>
+    <span id="floatingCartCount">0 items</span>
+    <span id="floatingCartAmt">₹0</span>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ADD MONEY MODAL -->
+<div class="modal-overlay" id="addMoneyModal" style="display:none" onclick="closeModalBg(event,'addMoneyModal')">
+  <div class="bottom-modal">
+    <div class="modal-handle"></div>
+    <h6>Add Money to Wallet</h6>
+    <div class="quick-amounts">
+      <button onclick="setAmount(100)">₹100</button>
+      <button onclick="setAmount(200)">₹200</button>
+      <button onclick="setAmount(500)">₹500</button>
+      <button onclick="setAmount(1000)">₹1000</button>
+    </div>
+    <input type="number" id="addAmountInput" placeholder="Enter custom amount" class="modern-input" style="width:100%;margin-top:12px">
+    <button class="btn-primary-modern w-100 mt-3" onclick="confirmAddMoney()">Add Money</button>
+    <button class="btn-cancel w-100 mt-2" onclick="closeModal('addMoneyModal')">Cancel</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
